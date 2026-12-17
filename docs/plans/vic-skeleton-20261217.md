@@ -31,8 +31,10 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 
 ## Sections
 
-1. [ ] **Data files.** `data/vic/districts.csv`, `data/vic/mps.csv`, `data/vic/jobs.csv`, plus a schema note in `data/README.md`.
-2. [ ] **Fetch scripts.** `scripts/fetch_vic.py` pulls the 88 Assembly MPs, districts, parties, photo URLs and profile links from the Parliament member JSON and VEC 2026 results. It writes `districts.csv` and `mps.csv`.
+1. [x] **Data files.** `data/vic/districts.csv`, `data/vic/mps.csv`, `data/vic/jobs.csv`, plus a schema note in `data/README.md`.
+2. [x] **Fetch scripts.** `scripts/fetch_vic.py` pulls the 88 Assembly MPs, districts, parties, photo URLs and profile links from the Parliament member JSON and VEC 2026 results. It writes `districts.csv` and `mps.csv`.
+   - Done: VEC is the source of truth for winners. The Parliament site is mid-update: it had Nick McGowan (Ringwood) under his old upper house region. The script matches by district, then by surname.
+   - 13 new MPs have no Parliament photo yet. Re-run the script later to pick them up.
 3. [ ] **Career text gatherer.** For each MP, saves the parliament bio, Wikipedia plain text and first speech to `data/vic/raw/<mp_id>/`. Raw text is not committed.
 4. [ ] **Career extraction.** Claude Code drafts `jobs.csv` rows for about 10 MPs, with a source URL and quote on each. The Human reviews them.
 5. [ ] **Website.** Next.js static export with these pages: front (headline numbers + MP list), MP detail, district, method, and a client-side search.
@@ -42,13 +44,14 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 
 `districts.csv`: `district_id, name, state, house`
 
-`mps.csv`: `mp_id, name, district_id, party, first_elected, status, photo_url, profile_url, wikipedia_url`
+`mps.csv`: `mp_id, name, district_id, party, status, photo_url, profile_url, wikipedia_url`
 
 `jobs.csv`: `mp_id, title, employer, start_year, end_year, type, source_url, source_quote`
 
 - `mp_id` is the parliament slug, e.g. `martin-cameron`.
 - `type` is one of `parliament | staffer | party | union | outside`.
 - An empty `end_year` means the job is current.
+- `first_elected` dropped from `mps.csv`: the `parliament` row in `jobs.csv` carries it.
 
 ## Open follow-ups
 
