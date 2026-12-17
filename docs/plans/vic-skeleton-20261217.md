@@ -1,0 +1,57 @@
+From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting-20261217.md
+
+# Victorian skeleton
+
+## Preamble
+
+- **Motivation:** show voters how much real-world work experience their state MPs had before politics, with every fact sourced.
+- **Goal:** a live site with real Victorian data before 25 Feb 2027 (the NSW candidate list goes out that day). NSW is added after that, and polling day is 13 March 2027.
+- **Usability:** a voter lands on the front page, finds their MP or district (list or search), and reads the MP card in about ten seconds. They can tap through to the detail page with sources.
+
+## Decisions
+
+- **No ads.** The site is non-commercial, which fits the Parliament of Victoria copyright terms (non-commercial use) and the Vercel Hobby terms. We write facts in our own words and link sources. We don't copy bios word for word.
+- **Hosting:** Vercel free plan, Next.js static export. A custom domain is optional and can be added later.
+- **Data store:** CSV files in the repo, read when the site is built. No database.
+- **Data collection:** Python scripts, run by hand at key points in an election (candidates announced, results in, by-elections). No server or cron.
+- **Career extraction:** done in a Claude Code session from the gathered text, not via the API. The Human reviews the CSV.
+- **Lower house (Legislative Assembly) only** for v1.
+- **Career politician line at 70%**, one constant.
+- **Job type tags:** `parliament`, `staffer`, `party`, `union`, `outside`. Whether union counts as politics is decided later; the data does not change.
+- **Front page uses a list instead of a map.** The map needs boundary files, so it comes later.
+- **Card design** as in the product plan: a bar for politics vs outside years, plus three facts.
+
+## Rejected
+
+- Mac Mini self-hosting: uptime, power and security burden for a static site.
+- SQLite: no gain over CSV at this size.
+- Claude in Chrome as the main scraper: too slow and manual. Kept for sites that block scripts (NSW Parliament).
+- LinkedIn: its terms ban scraping.
+- Register of interests: large PDFs, deferred.
+
+## Sections
+
+1. [ ] **Data files.** `data/vic/districts.csv`, `data/vic/mps.csv`, `data/vic/jobs.csv`, plus a schema note in `data/README.md`.
+2. [ ] **Fetch scripts.** `scripts/fetch_vic.py` pulls the 88 Assembly MPs, districts, parties, photo URLs and profile links from the Parliament member JSON and VEC 2026 results. It writes `districts.csv` and `mps.csv`.
+3. [ ] **Career text gatherer.** For each MP, saves the parliament bio, Wikipedia plain text and first speech to `data/vic/raw/<mp_id>/`. Raw text is not committed.
+4. [ ] **Career extraction.** Claude Code drafts `jobs.csv` rows for about 10 MPs, with a source URL and quote on each. The Human reviews them.
+5. [ ] **Website.** Next.js static export with these pages: front (headline numbers + MP list), MP detail, district, method, and a client-side search.
+6. [ ] **Deploy.** Vercel, rebuilt when data changes.
+
+## Data schema (contract)
+
+`districts.csv`: `district_id, name, state, house`
+
+`mps.csv`: `mp_id, name, district_id, party, first_elected, status, photo_url, profile_url, wikipedia_url`
+
+`jobs.csv`: `mp_id, title, employer, start_year, end_year, type, source_url, source_quote`
+
+- `mp_id` is the parliament slug, e.g. `martin-cameron`.
+- `type` is one of `parliament | staffer | party | union | outside`.
+- An empty `end_year` means the job is current.
+
+## Open follow-ups
+
+- Upper house in a later phase.
+- Front page map (needs VEC boundary files).
+- Party view and votes (Hansard divisions, rated medium).
