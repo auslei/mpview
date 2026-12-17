@@ -16,7 +16,10 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 - **Data collection:** Python scripts, run by hand at key points in an election (candidates announced, results in, by-elections). No server or cron.
 - **Career extraction:** done in a Claude Code session from the gathered text, not via the API. The Human reviews the CSV.
 - **Lower house (Legislative Assembly) only** for v1.
-- **Career politician line at 70%**, one constant.
+- **Headline measure is a role count, not years** (decided 2026-12-17). Only 12 of 53 sampled pre-parliament jobs had both years, so a years-based politics share can't be computed for most MPs. The card shows "N roles outside · M in politics" with a bar. Years are shown on each job when known.
+  - Counted: jobs before parliament. `outside` counts as outside. `staffer`, `party` and `union` count as politics; union sits in one constant, so it can be flipped.
+  - Parliament rows are not counted; they give "In parliament since YYYY".
+- **Career politician flag:** politics roles make up 70% or more of counted roles. One constant.
 - **Job type tags:** `parliament`, `staffer`, `party`, `union`, `outside`. Whether union counts as politics is decided later; the data does not change.
 - **Front page uses a list instead of a map.** The map needs boundary files, so it comes later.
 - **Card design** as in the product plan: a bar for politics vs outside years, plus three facts.
