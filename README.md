@@ -55,7 +55,8 @@ Refresh the data:
 ```sh
 python3 scripts/fetch_vic.py    # MPs and districts -> data/vic/mps.csv, districts.csv
 python3 scripts/gather_vic.py   # bios, speeches, Wikipedia -> data/vic/raw/ (not committed)
-python3 scripts/check_jobs.py   # validate data/vic/jobs.csv against the raw text
+python3 scripts/gather_vic.py add <mp_id> party <url>   # save one extra source page
+python3 scripts/check_data.py   # validate the hand-drafted CSVs against the raw text
 uv run --no-project --with pytest pytest scripts   # script tests
 ```
 

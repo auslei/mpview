@@ -7,9 +7,15 @@ For each MP in data/vic/mps.csv, saves (when found):
 - sources.json the URL of each of the above
 
 Raw text is not committed (see .gitignore). Skips MPs that already have sources.json;
-pass --force to refetch.
+pass --force to refetch (sources saved with `add` are kept).
 
 Run: python3 scripts/gather_vic.py [--force] [mp_id ...]
+
+Save one extra source (party page, news article) for an MP:
+     python3 scripts/gather_vic.py add <mp_id> <party|news|other> <url> [--text-file FILE]
+--text-file uses text you saved yourself (e.g. from a page that only renders in a browser)
+instead of fetching the URL. The saved file's name is the kind, numbered if needed
+(news.txt, news-2.txt, news-3.txt ...), and its URL is added to sources.json.
 """
 
 import csv
@@ -114,10 +120,46 @@ def gather_wikipedia(name, district):
     return "", ""
 
 
+AUTO_KINDS = ("bio", "speech", "wikipedia")
+ADD_KINDS = ("party", "news", "other")
+
+
+def _read_sources(folder):
+    path = folder / "sources.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def add_source(raw_dir, mp_id, kind, url, text):
+    """Save one extra source page's text for an MP and record its URL. Returns the saved kind.
+
+    Raises ValueError for an unknown kind, a non-web URL, empty text, or a URL already saved.
+    """
+    if kind not in ADD_KINDS:
+        raise ValueError(f"kind must be one of {', '.join(ADD_KINDS)}")
+    if not re.match(r"https?://", url):
+        raise ValueError("url must start with http:// or https://")
+    if not text.strip():
+        raise ValueError("no text found on the page")
+    folder = raw_dir / mp_id
+    folder.mkdir(parents=True, exist_ok=True)
+    sources = _read_sources(folder)
+    if url in sources.values():
+        raise ValueError(f"already saved as {next(k for k, u in sources.items() if u == url)}")
+    name, n = kind, 1
+    while name in sources or (folder / f"{name}.txt").exists():
+        n += 1
+        name = f"{kind}-{n}"
+    (folder / f"{name}.txt").write_text(text, encoding="utf-8")
+    sources[name] = url
+    (folder / "sources.json").write_text(json.dumps(sources, indent=2), encoding="utf-8")
+    return name
+
+
 def gather_one(mp, district, speech_cache):
     out = DATA_DIR / "raw" / mp["mp_id"]
     out.mkdir(parents=True, exist_ok=True)
-    sources = {}
+    # Keep sources saved by hand with `add`; the automatic ones are refetched below.
+    sources = {k: u for k, u in _read_sources(out).items() if k not in AUTO_KINDS}
     if mp["profile_url"]:
         profile = fetch(mp["profile_url"])
         time.sleep(DELAY_SECONDS)
@@ -139,7 +181,28 @@ def gather_one(mp, district, speech_cache):
     return sources
 
 
+def main_add(argv):
+    args = [a for a in argv if a != "--text-file"]
+    text_file = argv[argv.index("--text-file") + 1] if "--text-file" in argv else None
+    if text_file:
+        args.remove(text_file)
+    if len(args) != 3:
+        sys.exit("usage: gather_vic.py add <mp_id> <party|news|other> <url> [--text-file FILE]")
+    mp_id, kind, url = args
+    with open(DATA_DIR / "mps.csv", encoding="utf-8") as f:
+        if mp_id not in {r["mp_id"] for r in csv.DictReader(f)}:
+            sys.exit(f"unknown mp_id {mp_id!r}")
+    text = Path(text_file).read_text(encoding="utf-8") if text_file else html_to_text(fetch(url))
+    try:
+        name = add_source(DATA_DIR / "raw", mp_id, kind, url, text)
+    except ValueError as e:
+        sys.exit(f"not saved: {e}")
+    print(f"Saved {mp_id}/{name}.txt ({len(text.split())} words) from {url}")
+
+
 def main(argv):
+    if argv[:1] == ["add"]:
+        return main_add(argv[1:])
     force = "--force" in argv
     only = {a for a in argv if not a.startswith("--")}
     with open(DATA_DIR / "districts.csv", encoding="utf-8") as f:
@@ -158,7 +221,8 @@ def main(argv):
                 print(f"  {mp['mp_id']}: failed ({e})")
                 continue
         for k in sources:
-            counts[k] += 1
+            if k in counts:
+                counts[k] += 1
         print(f"[{i}/{len(mps)}] {mp['mp_id']}: {', '.join(sources) or 'nothing found'}")
     print(f"Done. Found bio {counts['bio']}, speech {counts['speech']}, wikipedia {counts['wikipedia']} "
           f"of {len(mps)} MPs.")

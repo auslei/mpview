@@ -1,3 +1,4 @@
+import json
 import urllib.error
 from unittest import mock
 
@@ -111,3 +112,56 @@ def test_fetch_raises_other_errors_and_gives_up_after_retries():
             assert False, "expected HTTPError"
         except urllib.error.HTTPError as e:
             assert e.code == 429
+
+
+# --- add_source: saving extra pages (party, news) ---
+
+def test_add_source_saves_text_and_numbers_repeats(tmp_path):
+    assert gather_vic.add_source(tmp_path, "jo", "news", "https://a.example/1", "Jo built a bridge.") == "news"
+    assert gather_vic.add_source(tmp_path, "jo", "news", "https://a.example/2", "Second story.") == "news-2"
+    assert gather_vic.add_source(tmp_path, "jo", "party", "https://p.example/jo", "Jo is a vet.") == "party"
+    assert (tmp_path / "jo" / "news-2.txt").read_text() == "Second story."
+    assert json.loads((tmp_path / "jo" / "sources.json").read_text()) == {
+        "news": "https://a.example/1", "news-2": "https://a.example/2", "party": "https://p.example/jo"}
+
+
+def test_add_source_keeps_existing_sources(tmp_path):
+    (tmp_path / "jo").mkdir()
+    (tmp_path / "jo" / "sources.json").write_text(json.dumps({"bio": "https://parl/jo"}))
+    gather_vic.add_source(tmp_path, "jo", "party", "https://p.example/jo", "text")
+    assert json.loads((tmp_path / "jo" / "sources.json").read_text()) == {
+        "bio": "https://parl/jo", "party": "https://p.example/jo"}
+
+
+def test_add_source_rejects_bad_input_and_writes_nothing(tmp_path):
+    bad = [("blog", "https://x", "text", "kind must be"),
+           ("news", "file:///etc/passwd", "text", "url must start"),
+           ("news", "https://x", "  \n", "no text"),]
+    for kind, url, text, message in bad:
+        try:
+            gather_vic.add_source(tmp_path, "jo", kind, url, text)
+            assert False, "expected ValueError"
+        except ValueError as e:
+            assert message in str(e)
+    assert not (tmp_path / "jo").exists()
+
+
+def test_add_source_rejects_same_url_twice(tmp_path):
+    gather_vic.add_source(tmp_path, "jo", "news", "https://a.example/1", "text")
+    try:
+        gather_vic.add_source(tmp_path, "jo", "news", "https://a.example/1", "text")
+        assert False, "expected ValueError"
+    except ValueError as e:
+        assert "already saved as news" in str(e)
+    assert not (tmp_path / "jo" / "news-2.txt").exists()
+
+
+def test_gather_one_refetch_keeps_added_sources(tmp_path):
+    (tmp_path / "raw" / "jo").mkdir(parents=True)
+    (tmp_path / "raw" / "jo" / "sources.json").write_text(
+        json.dumps({"bio": "https://old", "wikipedia": "https://old-wiki", "party": "https://p.example/jo"}))
+    mp = {"mp_id": "jo", "name": "Jo Smith", "profile_url": ""}
+    with mock.patch.object(gather_vic, "DATA_DIR", tmp_path), \
+         mock.patch.object(gather_vic, "gather_wikipedia", return_value=("Wiki text", "https://new-wiki")):
+        sources = gather_vic.gather_one(mp, "Bass", {})
+    assert sources == {"party": "https://p.example/jo", "wikipedia": "https://new-wiki"}
