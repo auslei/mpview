@@ -22,9 +22,12 @@ One folder per state. The site reads these CSV files at build time.
 | `status` | `current` | |
 | `photo_url` | | Parliament photo. Empty for new MPs until Parliament adds one. |
 | `profile_url` | | Parliament profile page |
-| `wikipedia_url` | | Filled by the career text gatherer |
 
 Written by `scripts/fetch_vic.py`. Don't edit it by hand; re-run the script.
+
+## `raw/<mp_id>/` (not committed)
+
+Written by `scripts/gather_vic.py`: `bio.txt`, `speech.txt` (inaugural speech), `wikipedia.txt`, and `sources.json` with the URL of each. Used to draft `jobs.csv`.
 
 ## `jobs.csv`
 

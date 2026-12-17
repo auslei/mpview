@@ -21,7 +21,7 @@ PARL_MEMBERS_URL = PARL_BASE + "/api/search/members?member-house=10&member-statu
 USER_AGENT = "Mozilla/5.0 (compatible; MPView data fetch)"
 OUT_DIR = Path(__file__).resolve().parent.parent / "data" / "vic"
 
-MPS_FIELDS = ["mp_id", "name", "district_id", "party", "status", "photo_url", "profile_url", "wikipedia_url"]
+MPS_FIELDS = ["mp_id", "name", "district_id", "party", "status", "photo_url", "profile_url"]
 DISTRICT_FIELDS = ["district_id", "name", "state", "house"]
 
 _VEC_WINNER = re.compile(
@@ -92,7 +92,6 @@ def join(winners, members):
             "status": "current",
             "photo_url": m["photo_url"],
             "profile_url": m["profile_url"],
-            "wikipedia_url": "",
         })
     return rows, unmatched
 

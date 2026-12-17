@@ -35,7 +35,11 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 2. [x] **Fetch scripts.** `scripts/fetch_vic.py` pulls the 88 Assembly MPs, districts, parties, photo URLs and profile links from the Parliament member JSON and VEC 2026 results. It writes `districts.csv` and `mps.csv`.
    - Done: VEC is the source of truth for winners. The Parliament site is mid-update: it had Nick McGowan (Ringwood) under his old upper house region. The script matches by district, then by surname.
    - 13 new MPs have no Parliament photo yet. Re-run the script later to pick them up.
-3. [ ] **Career text gatherer.** For each MP, saves the parliament bio, Wikipedia plain text and first speech to `data/vic/raw/<mp_id>/`. Raw text is not committed.
+3. [x] **Career text gatherer.** For each MP, saves the parliament bio, Wikipedia plain text and first speech to `data/vic/raw/<mp_id>/`. Raw text is not committed.
+   - Done: `scripts/gather_vic.py`. Of 88 MPs, it found a bio for 87 (many are "details coming soon" stubs), Wikipedia for 85 and a first speech for 9.
+   - The speeches are few because new MPs haven't spoken yet, and older MPs' speeches sit on the legacy Hansard search system, which is skipped. Re-run after the new parliament sits.
+   - Wikipedia is matched only if the article's opening mentions Victoria's parliament or the district. Rate limits (429) are retried.
+   - Added `scripts/check_jobs.py`: validates `jobs.csv` and checks that every quote appears word for word in the raw source.
 4. [ ] **Career extraction.** Claude Code drafts `jobs.csv` rows for about 10 MPs, with a source URL and quote on each. The Human reviews them.
 5. [ ] **Website.** Next.js static export with these pages: front (headline numbers + MP list), MP detail, district, method, and a client-side search.
 6. [ ] **Deploy.** Vercel, rebuilt when data changes.
@@ -44,13 +48,14 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 
 `districts.csv`: `district_id, name, state, house`
 
-`mps.csv`: `mp_id, name, district_id, party, status, photo_url, profile_url, wikipedia_url`
+`mps.csv`: `mp_id, name, district_id, party, status, photo_url, profile_url`
 
 `jobs.csv`: `mp_id, title, employer, start_year, end_year, type, source_url, source_quote`
 
 - `mp_id` is the parliament slug, e.g. `martin-cameron`.
 - `type` is one of `parliament | staffer | party | union | outside`.
 - An empty `end_year` means the job is current.
+- `wikipedia_url` dropped from `mps.csv`: source URLs live in `raw/<mp_id>/sources.json` and in each `jobs.csv` row.
 - `first_elected` dropped from `mps.csv`: the `parliament` row in `jobs.csv` carries it.
 
 ## Open follow-ups
