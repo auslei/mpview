@@ -9,15 +9,13 @@ MPView shows how much real-world experience state MPs and candidates bring befor
 
 ## What it shows
 
-Each MP gets one card you can read in ten seconds:
+Each MP gets a page you can read in ten seconds:
 
-- A photo.
-- One bar: years in politics vs years outside.
-- Three plain facts, each with a source.
+- A strip of ballot squares, one per job before parliament. Filled squares are jobs outside politics; hatched squares are jobs in politics (political staff, party and union jobs).
+- How long they've been in parliament.
+- Every job, with its years when known and the exact words from the source it's based on.
 
-The headline number is **politics share**: years in politics ÷ total working years. "Politics" means parliament, staffer, adviser or party job. MPs are compared with the parliament median. They are never scored.
-
-Other measures include years outside politics, senior roles held outside, track record, education, roles in parliament, attendance, register of interests, and their own campaign words.
+We count jobs, not years, because most public sources say what someone did but not when. An MP is labelled a career politician when 70% or more of their jobs were in politics.
 
 ## Data sources
 
@@ -31,17 +29,39 @@ Public sources only:
 
 Where nothing public exists, the site says "not found". It never shows a blank.
 
-## Planned stack
+## Stack
 
 | Part | Choice |
-|------|--------|
-| Web | Next.js, mobile first |
-| Database | SQLite (small, mostly read-only) |
-| Data work | Python scripts; AI helps sort bills and summarise promises, a person checks |
-| Hosting | To decide |
+|---|---|
+| Web | Next.js static export, hosted on Vercel |
+| Data | CSV files in `data/`, read at build time |
+| Data collection | Python scripts (standard library only), run by hand around each election |
+| Career drafting | Drafted by Claude from the collected text, checked by a person |
+
+## Running it
+
+Needs Node 22+ and Python 3.12+.
+
+```sh
+npm install
+npm run dev          # site at http://localhost:3000
+npm run build        # static site in out/
+npm test             # site logic tests
+```
+
+Refresh the data:
+
+```sh
+python3 scripts/fetch_vic.py    # MPs and districts -> data/vic/mps.csv, districts.csv
+python3 scripts/gather_vic.py   # bios, speeches, Wikipedia -> data/vic/raw/ (not committed)
+python3 scripts/check_jobs.py   # validate data/vic/jobs.csv against the raw text
+uv run --no-project --with pytest pytest scripts   # script tests
+```
+
+Column definitions are in [data/README.md](data/README.md).
 
 ## Status
 
-Planning. No code yet.
+Victoria: all 88 lower house MPs listed; careers collected for 11 so far. NSW comes next, before its election on 13 March 2027.
 
-The full plan, including pages, measures, first steps and open questions, is in [docs/plans/mpview-plan-20261217.md](docs/plans/mpview-plan-20261217.md).
+Plans and research are in [docs/](docs/).
