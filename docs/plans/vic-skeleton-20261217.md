@@ -46,7 +46,11 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 4. [~] **Career extraction.** Claude Code drafts `jobs.csv` rows for about 10 MPs, with a source URL and quote on each. The Human reviews them.
    - Drafted: 66 rows for 11 MPs (4 Liberal, 2 Labor, 2 Greens, 2 Nationals, 1 One Nation). All quotes pass `check_jobs.py`. Awaiting Human review.
    - **Finding:** only 12 of 53 pre-parliament jobs have both a start and an end year. A years-based "politics share" can't be computed for most MPs. The headline measure needs a decision before section 5.
-5. [ ] **Website.** Next.js static export with these pages: front (headline numbers + MP list), MP detail, district, method, and a client-side search.
+5. [x] **Website.** Next.js static export with these pages: front (headline numbers + MP list), MP detail, district, method, and a client-side search.
+   - Done: 182 static pages. Next.js lives at the repo root, so Vercel reads `data/` with no extra settings. Logic is in `lib/careers.ts` (node:test).
+   - Design: ballot-paper role strip (filled square = outside politics, hatched = in politics). No party colours anywhere.
+   - Code review fixes: "In parliament since" uses the current unbroken stint. Jobs started while an MP aren't counted. The build fails on a bad `jobs.csv` row.
+   - Not checked visually: the mobile layout (the browser window wouldn't resize). Check on a phone after deploy.
 6. [ ] **Deploy.** Vercel, rebuilt when data changes.
 
 ## Data schema (contract)

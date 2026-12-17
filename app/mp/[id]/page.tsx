@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Photo } from '@/components/MpCard.tsx'
 import { RoleCaption, RoleStrip } from '@/components/RoleStrip.tsx'
-import { type Job, type JobType, sourceLabel, yearSpan } from '@/lib/careers.ts'
+import { countedJobs, type Job, type JobType, sourceLabel, yearSpan } from '@/lib/careers.ts'
 import { loadVic } from '@/lib/data.ts'
 
 type Props = { params: Promise<{ id: string }> }
@@ -29,8 +29,10 @@ function findMp(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const mp = findMp((await params).id)
   if (!mp) return {}
+  const jobsWord = (n: number) => `${n} ${n === 1 ? 'job' : 'jobs'}`
+  const facts = mp.facts.length ? ` ${mp.facts.join('. ')}.` : ''
   const summary = mp.jobs.length
-    ? `${mp.counts.outside} jobs outside politics and ${mp.counts.politics} in politics before parliament. ${mp.facts.join('. ')}.`
+    ? `${jobsWord(mp.counts.outside)} outside politics and ${mp.counts.politics} in politics before parliament.${facts}`
     : 'Career before parliament not collected yet.'
   return {
     title: `${mp.name}, MP for ${mp.district}: career before parliament`,
@@ -62,7 +64,7 @@ function JobItem({ job }: { job: Job }) {
 export default async function MpPage({ params }: Props) {
   const mp = findMp((await params).id)
   if (!mp) notFound()
-  const before = mp.jobs.filter((j) => j.type !== 'parliament')
+  const before = countedJobs(mp.jobs)
   const parliament = mp.jobs.filter((j) => j.type === 'parliament')
 
   return (

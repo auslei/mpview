@@ -4,7 +4,8 @@ import { RoleCaption, RoleStrip } from './RoleStrip.tsx'
 
 export function Photo({ mp, size }: { mp: Mp; size: number }) {
   if (!mp.photo_url) {
-    const initials = mp.name.split(' ').map((p) => p[0]).filter((c) => c && c === c.toUpperCase()).slice(0, 2).join('')
+    const words = mp.name.split(/\s+/).filter(Boolean)
+    const initials = (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase()
     return <span className="photo photo--blank" style={{ width: size, height: size }} aria-hidden>{initials}</span>
   }
   return <img className="photo" src={mp.photo_url} alt="" width={size} height={size} loading="lazy" />
@@ -27,7 +28,7 @@ export function MpCard({ mp }: { mp: Mp }) {
           <RoleStrip counts={mp.counts} size="lg" />
           <p><RoleCaption counts={mp.counts} /></p>
           {mp.careerPolitician && <p className="stamp">Career politician</p>}
-          <ul className="facts">{mp.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+          <ul className="facts">{mp.facts.map((f, i) => <li key={i}>{f}</li>)}</ul>
         </>
       ) : (
         <p className="empty">Career not collected yet.</p>

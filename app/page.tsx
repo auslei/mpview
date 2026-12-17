@@ -1,5 +1,6 @@
 import { type MpRow, MpList } from '@/components/MpList.tsx'
 import { RoleCaption, RoleStrip } from '@/components/RoleStrip.tsx'
+import { CAREER_POLITICIAN_SHARE } from '@/lib/careers.ts'
 import { loadVic } from '@/lib/data.ts'
 
 export default function Home() {
@@ -28,7 +29,7 @@ export default function Home() {
         </p>
         <ul className="hero__facts">
           <li><strong>{workedOutside} of {collected.length}</strong> had at least one job outside politics.</li>
-          <li><strong>{careerPoliticians} of {collected.length}</strong> are career politicians: 70% or more of their jobs were in politics.</li>
+          <li><strong>{careerPoliticians} of {collected.length}</strong> are career politicians: {Math.round(CAREER_POLITICIAN_SHARE * 100)}% or more of their jobs were in politics.</li>
           <li><strong>{collected.length} of {mps.length}</strong> MPs collected so far. The rest are being added.</li>
         </ul>
       </section>
