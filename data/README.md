@@ -39,7 +39,7 @@ One row per job. Edited by hand (after AI drafting) and reviewed.
 | `title` | `Plumber and gasfitter` | In our own words |
 | `employer` | | Empty if not known |
 | `start_year` | `2005` | Empty if not known |
-| `end_year` | `2022` | Empty means the job is current |
+| `end_year` | `2022` | `present` if the job is current. Empty means unknown. |
 | `type` | `outside` | One of `parliament`, `staffer`, `party`, `union`, `outside` |
 | `source_url` | | Where the fact comes from |
 | `source_quote` | | Short quote that supports it |

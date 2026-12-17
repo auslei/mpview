@@ -32,6 +32,8 @@ def check_row(row, mp_ids, raw_dir):
     years = {}
     for col in ("start_year", "end_year"):
         value = row[col].strip()
+        if col == "end_year" and value == "present":
+            continue
         if value and not re.fullmatch(r"(19|20)\d\d", value):
             problems.append(f"bad {col} {value!r}")
         elif value:

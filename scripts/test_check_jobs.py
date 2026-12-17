@@ -47,3 +47,8 @@ def test_field_rules(tmp_path):
 def test_bad_year_format_and_empty_years_ok(tmp_path):
     assert check_row(row(start_year="c.2005"), {"jo-smith"}, tmp_path) == ["bad start_year 'c.2005'"]
     assert check_row(row(start_year="", end_year=""), {"jo-smith"}, tmp_path) == []
+
+
+def test_end_year_present_allowed_only_for_end_year(tmp_path):
+    assert check_row(row(end_year="present"), {"jo-smith"}, tmp_path) == []
+    assert check_row(row(start_year="present"), {"jo-smith"}, tmp_path) == ["bad start_year 'present'"]

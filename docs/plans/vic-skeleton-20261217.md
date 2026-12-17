@@ -40,7 +40,9 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
    - The speeches are few because new MPs haven't spoken yet, and older MPs' speeches sit on the legacy Hansard search system, which is skipped. Re-run after the new parliament sits.
    - Wikipedia is matched only if the article's opening mentions Victoria's parliament or the district. Rate limits (429) are retried.
    - Added `scripts/check_jobs.py`: validates `jobs.csv` and checks that every quote appears word for word in the raw source.
-4. [ ] **Career extraction.** Claude Code drafts `jobs.csv` rows for about 10 MPs, with a source URL and quote on each. The Human reviews them.
+4. [~] **Career extraction.** Claude Code drafts `jobs.csv` rows for about 10 MPs, with a source URL and quote on each. The Human reviews them.
+   - Drafted: 66 rows for 11 MPs (4 Liberal, 2 Labor, 2 Greens, 2 Nationals, 1 One Nation). All quotes pass `check_jobs.py`. Awaiting Human review.
+   - **Finding:** only 12 of 53 pre-parliament jobs have both a start and an end year. A years-based "politics share" can't be computed for most MPs. The headline measure needs a decision before section 5.
 5. [ ] **Website.** Next.js static export with these pages: front (headline numbers + MP list), MP detail, district, method, and a client-side search.
 6. [ ] **Deploy.** Vercel, rebuilt when data changes.
 
@@ -54,7 +56,7 @@ From: docs/plans/mpview-plan-20261217.md, docs/research/data-sources-and-hosting
 
 - `mp_id` is the parliament slug, e.g. `martin-cameron`.
 - `type` is one of `parliament | staffer | party | union | outside`.
-- An empty `end_year` means the job is current.
+- `end_year` is `present` for a current job. Empty means unknown, because sources often give no dates.
 - `wikipedia_url` dropped from `mps.csv`: source URLs live in `raw/<mp_id>/sources.json` and in each `jobs.csv` row.
 - `first_elected` dropped from `mps.csv`: the `parliament` row in `jobs.csv` carries it.
 
