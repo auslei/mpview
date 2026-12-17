@@ -21,11 +21,12 @@ We count jobs, not years, because most public sources say what someone did but n
 
 Public sources only:
 
-- Victorian Electoral Commission
-- Parliament of Victoria
-- MP and party sites, LinkedIn (cross-checked)
-- News and company reports
+- Victorian Electoral Commission: who won each district
+- Parliament of Victoria: member profiles and inaugural speeches
+- Wikipedia: only when the article clearly matches the MP
 - NSW Electoral Commission and NSW Parliament (phase 2)
+
+LinkedIn is not used: its terms ban scraping.
 
 Where nothing public exists, the site says "not found". It never shows a blank.
 
